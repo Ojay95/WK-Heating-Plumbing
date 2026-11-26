@@ -1,0 +1,268 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAuthorisedEngineerEmail() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email in [
+          'cosmoliveng@gmail.com',
+          'wkheatingandplumbing@gmail.com',
+          'aventtur26@gmail.com'
+        ];
+    }
+
+    function isEngineer() {
+      return isAuthorisedEngineerEmail()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalBoundedNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    // Validation Blueprint for Booking (matches firebase-blueprint.json)
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'reference',
+          'serviceId',
+          'serviceName',
+          'date',
+          'slotId',
+          'slotLabel',
+          'isUrgent',
+          'customerName',
+          'phone',
+          'email',
+          'postcode',
+          'notes',
+          'estimatedMin',
+          'estimatedMax',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reference',
+          'serviceId',
+          'serviceName',
+          'date',
+          'slotId',
+          'slotLabel',
+          'isUrgent',
+          'customerName',
+          'phone',
+          'email',
+          'postcode',
+          'addressLine',
+          'notes',
+          'propertySummary',
+          'estimatedMin',
+          'estimatedMax',
+          'status',
+          'etaMinutes',
+          'etaWindow',
+          'etaOrigin',
+          'etaDistanceText',
+          'engineerNote',
+          'dispatchedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.reference is string
+        && data.reference.size() >= 10
+        && data.reference.size() <= 16
+        && data.reference.matches('^WK-[0-9]{4}-[0-9]{3}$')
+        && data.serviceId is string
+        && data.serviceId in [
+          'emergency-boiler-repair',
+          'new-boiler-installation',
+          'boiler-service-cp12',
+          'heating-powerflush-controls',
+          'general-plumbing-cylinders'
+        ]
+        && data.serviceName is string
+        && data.serviceName.size() >= 3
+        && data.serviceName.size() <= 120
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.slotId is string
+        && data.slotId in ['morning', 'midday', 'afternoon', 'urgent']
+        && data.slotLabel is string
+        && data.slotLabel.size() >= 3
+        && data.slotLabel.size() <= 64
+        && data.isUrgent is bool
+        && data.customerName is string
+        && data.customerName.size() >= 2
+        && data.customerName.size() <= 100
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 30
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 140
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.postcode is string
+        && data.postcode.size() >= 2
+        && data.postcode.size() <= 16
+        && data.notes is string
+        && data.notes.size() <= 1200
+        && isOptionalBoundedString(data, 'addressLine', 180)
+        && isOptionalBoundedString(data, 'propertySummary', 180)
+        && data.estimatedMin is number
+        && data.estimatedMin >= 0
+        && data.estimatedMin <= 25000
+        && data.estimatedMax is number
+        && data.estimatedMax >= data.estimatedMin
+        && data.estimatedMax <= 50000
+        && data.status is string
+        && data.status in ['pending', 'confirmed', 'dispatched', 'completed', 'cancelled']
+        && isOptionalBoundedNumber(data, 'etaMinutes', 5, 360)
+        && isOptionalBoundedString(data, 'etaWindow', 64)
+        && isOptionalBoundedString(data, 'etaOrigin', 140)
+        && isOptionalBoundedString(data, 'etaDistanceText', 64)
+        && isOptionalBoundedString(data, 'engineerNote', 600)
+        && isOptionalBoundedString(data, 'dispatchedAt', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for PII-free SlotLock (matches firebase-blueprint.json)
+    function isValidSlotLock(data) {
+      return data.keys().hasAll([
+          'date',
+          'slotId',
+          'bookingId',
+          'isUrgent',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'date',
+          'slotId',
+          'bookingId',
+          'isUrgent',
+          'status',
+          'createdAt'
+        ])
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.slotId is string
+        && data.slotId in ['morning', 'midday', 'afternoon', 'urgent']
+        && isValidId(data.bookingId)
+        && data.isUrgent is bool
+        && data.status is string
+        && data.status in ['booked', 'completed', 'cancelled']
+        && data.createdAt is timestamp;
+    }
+
+    // Collection 1: Customer Bookings (strict PII isolation)
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isEngineer();
+      allow list: if isEngineer() && existing().reference is string;
+
+      // Public 24/7 customer booking creation (strictly validated, forced pending, server timestamps)
+      allow create: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().status == 'pending'
+        && !('etaMinutes' in incoming())
+        && !('etaWindow' in incoming())
+        && !('etaOrigin' in incoming())
+        && !('etaDistanceText' in incoming())
+        && !('engineerNote' in incoming())
+        && !('dispatchedAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Action-based engineer updates (validation helper always runs first)
+      allow update: if isValidBooking(incoming())
+        && isValidId(bookingId)
+        && isEngineer()
+        && incoming().reference == existing().reference
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Status progression / completion / cancellation
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ||
+          // Action 2: Confirm arrival & Live-ETA dispatch
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'etaMinutes',
+            'etaWindow',
+            'etaOrigin',
+            'etaDistanceText',
+            'engineerNote',
+            'dispatchedAt',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(bookingId) && isEngineer();
+    }
+
+    // Collection 2: PII-Free Live Slot Availability Locks
+    match /slotLocks/{slotLockId} {
+      allow get: if isValidId(slotLockId);
+      allow list: if existing().date is string && existing().slotId is string;
+
+      // Atomically synchronized with booking creation via existsAfter
+      allow create: if isValidId(slotLockId)
+        && isValidSlotLock(incoming())
+        && incoming().status == 'booked'
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId));
+
+      allow update: if isValidSlotLock(incoming())
+        && isValidId(slotLockId)
+        && isEngineer()
+        && incoming().bookingId == existing().bookingId
+        && incoming().date == existing().date
+        && incoming().slotId == existing().slotId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(slotLockId) && isEngineer();
+    }
+
+    // Collection 3: Authorised Engineer Admin Records (out-of-band managed)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser()
+        && isValidId(adminId)
+        && (request.auth.uid == adminId || isAuthorisedEngineerEmail());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "WK Heating & Plumbing — Luton & Bedfordshire",
+  "description": "24/7 Gas Safe boiler repairs, new boiler installations, CP12 certificates, instant quote estimator, online booking, and live-ETA Engineer Dispatch Portal serving Luton & Bedfordshire.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

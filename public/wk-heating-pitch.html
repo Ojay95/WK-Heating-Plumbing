@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>WK Heating &amp; Plumbing — Website &amp; Digital Growth Proposal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --obsidian: #090b0f;
+      --obsidian-soft: #11141b;
+      --obsidian-border: #1f2430;
+      --crimson: #dc2626;
+      --crimson-dark: #b91c1c;
+      --crimson-tint: #fef2f2;
+      --amber: #facc15;
+      --amber-deep: #b45309;
+      --amber-tint: #fefce8;
+      --emerald: #059669;
+      --emerald-tint: #ecfdf5;
+      --slate-950: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --bg-canvas: #f1f5f9;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--slate-950);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 11, 15, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #ffffff;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .toolbar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .toolbar-dot.editing {
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tb-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tb-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .tb-btn.active {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+
+    .tb-btn.primary {
+      background: var(--crimson);
+      border-color: var(--crimson);
+    }
+
+    .tb-btn.primary:hover {
+      background: var(--crimson-dark);
+      border-color: var(--crimson-dark);
+    }
+
+    .sheet {
+      max-width: 960px;
+      margin: 28px auto 64px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      border: 1px solid var(--slate-200);
+    }
+
+    .is-editing [data-editable] {
+      outline: 1.5px dashed rgba(220, 38, 38, 0.45);
+      outline-offset: 3px;
+      border-radius: 4px;
+      cursor: text;
+    }
+
+    .is-editing [data-editable]:focus {
+      outline: 2px solid var(--crimson);
+      background: rgba(254, 242, 242, 0.55);
+    }
+
+    .is-editing .hero [data-editable]:focus {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #090b0f 0%, #141923 68%, #260d11 100%);
+      color: #ffffff;
+      padding: 44px 44px 36px;
+      border-bottom: 4px solid var(--crimson);
+      position: relative;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .wk-box {
+      border: 2px solid #ffffff;
+      padding: 6px 13px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--crimson);
+      line-height: 1;
+      letter-spacing: -0.5px;
+      background: #090b0f;
+    }
+
+    .wk-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      line-height: 1.45;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .hero-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: var(--amber);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f87171;
+      margin: 0 0 10px;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin: 0 0 28px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .stat-tile {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .stat-value.amber {
+      color: var(--amber);
+    }
+
+    .stat-value.crimson {
+      color: #f87171;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .content {
+      padding: 40px 44px 48px;
+    }
+
+    .section {
+      margin-bottom: 42px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--slate-200);
+    }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--crimson);
+      padding: 3px 9px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .section h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--slate-950);
+      letter-spacing: -0.01em;
+    }
+
+    .lead-box {
+      background: linear-gradient(90deg, var(--crimson-tint) 0%, #ffffff 100%);
+      border-left: 4px solid var(--crimson);
+      border-radius: 0 10px 10px 0;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      color: var(--slate-700);
+      font-size: 15px;
+    }
+
+    .lead-box strong {
+      color: var(--slate-950);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--obsidian);
+      border-radius: 12px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .feature-card.accent-crimson {
+      border-top-color: var(--crimson);
+    }
+
+    .feature-card.accent-amber {
+      border-top-color: #eab308;
+    }
+
+    .feature-card.full-span {
+      grid-column: span 2;
+    }
+
+    .feature-card h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: var(--slate-950);
+    }
+
+    .feature-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--slate-600);
+      font-size: 14px;
+    }
+
+    .feature-list li {
+      margin-bottom: 6px;
+    }
+
+    .feature-list li strong {
+      color: var(--slate-950);
+    }
+
+    .impact-pill {
+      background: var(--emerald-tint);
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13px;
+      color: #065f46;
+      line-height: 1.5;
+    }
+
+    .impact-pill strong {
+      color: #064e3b;
+    }
+
+    .seo-intro {
+      color: var(--slate-600);
+      font-size: 14.5px;
+      margin: 0 0 18px;
+    }
+
+    .seo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .seo-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 1fr;
+      gap: 18px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 18px 20px;
+      align-items: start;
+    }
+
+    .seo-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 9px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+    }
+
+    .seo-badge.local {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .seo-badge.schema {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .seo-badge.tech {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .seo-badge.onpage {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .seo-badge.social {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+    .seo-badge.geo {
+      background: #0f172a;
+      color: var(--amber);
+    }
+
+    .seo-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--slate-950);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .seo-col-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-500);
+      margin: 0 0 4px;
+    }
+
+    .seo-col-label.outcome {
+      color: var(--crimson);
+    }
+
+    .seo-text {
+      font-size: 13.5px;
+      color: var(--slate-700);
+      margin: 0;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .check-item {
+      background: var(--amber-tint);
+      border: 1px solid #fde68a;
+      border-left: 4px solid #eab308;
+      border-radius: 10px;
+      padding: 15px 18px;
+    }
+
+    .check-item h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      margin: 0 0 5px;
+      color: var(--slate-950);
+    }
+
+    .check-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--slate-700);
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .roadmap-card {
+      background: #090b0f;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .roadmap-card h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--amber);
+      margin: 0 0 6px;
+    }
+
+    .roadmap-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .template-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .template-card {
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .template-head {
+      background: var(--obsidian-soft);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .template-head span {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .copy-btn {
+      appearance: none;
+      background: var(--crimson);
+      border: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--crimson-dark);
+    }
+
+    .template-body {
+      padding: 18px 20px;
+      font-size: 14px;
+      color: var(--slate-700);
+      white-space: pre-line;
+    }
+
+    .placeholder {
+      background: #fef08a;
+      color: #713f12;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .proposal-footer {
+      background: var(--obsidian);
+      color: #94a3b8;
+      padding: 24px 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      border-top: 3px solid var(--crimson);
+    }
+
+    .proposal-footer strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 780px) {
+      .hero,
+      .content,
+      .proposal-footer {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-grid,
+      .checklist-grid,
+      .roadmap-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card.full-span {
+        grid-column: span 1;
+      }
+
+      .seo-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff;
+      }
+      .toolbar,
+      .copy-btn {
+        display: none !important;
+      }
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        max-width: none;
+      }
+      .feature-card,
+      .seo-row,
+      .check-item,
+      .roadmap-card,
+      .template-card {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar" id="editorToolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-dot" id="statusDot"></span>
+      <span id="statusText">Read Mode — Click <strong>Edit Text</strong> to customize any line before sending or saving as PDF</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="tb-btn" id="toggleEditBtn">Edit Text</button>
+      <button type="button" class="tb-btn" id="resetBtn">Reset</button>
+      <button type="button" class="tb-btn" id="downloadBtn">Download Edited HTML</button>
+      <button type="button" class="tb-btn primary" id="printBtn">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <main class="sheet" id="proposalSheet">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand-lockup">
+          <div class="wk-box">WK</div>
+          <div class="wk-text">Heating &amp;<br />Plumbing</div>
+        </div>
+        <div class="hero-meta-badge" data-editable>
+          PREPARED FOR WASEEM · LUTON &amp; BEDFORDSHIRE
+        </div>
+      </div>
+
+      <p class="hero-kicker" data-editable>Live Website Demo &amp; Local SEO Growth Proposal</p>
+      <h1 data-editable>A 24/7 Booking Website &amp; Mobile Dispatch System Built Around Your 5-Star Reputation</h1>
+      <p class="hero-sub" data-editable>
+        We built a complete, working website tailored specifically for <strong>WK Heating &amp; Plumbing</strong>—featuring your exact logo, high-definition restored job photos, verified 5.0-star Google reviews, live 24/7 booking, automated email alerts, a private mobile Engineer Dispatch Portal, and six layers of Luton &amp; Bedfordshire SEO.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-tile">
+          <div class="stat-value amber" data-editable>5.0 / 5.0 ★</div>
+          <div class="stat-label" data-editable>All 8 real Google reviews featured</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value crimson" data-editable>24 / 7</div>
+          <div class="stat-label" data-editable>Live online slot booking &amp; alerts</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" data-editable>6 Layers</div>
+          <div class="stat-label" data-editable>Local, Technical, Schema &amp; AI SEO</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" data-editable>14 Towns</div>
+          <div class="stat-label" data-editable>LU, AL, SG, HP &amp; MK coverage</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="lead-box" data-editable>
+        <strong>Why we built this first:</strong> WK Heating &amp; Plumbing already wins customers over once they speak to Waseem—your 5.0-star Google reviews speak for themselves. This live demo shows how your business can capture emergency breakdowns, boiler installations, and annual servicing automatically around the clock, even while you are on the tools or off the phone.
+      </div>
+
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2 data-editable>Everything Already Built in Your Live Demo</h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card accent-crimson">
+            <div>
+              <h3 data-editable>Brand Identity &amp; 4× HD Upscaled Work Photos</h3>
+              <ul class="feature-list" data-editable>
+                <li><strong>Exact WK Brand Styling:</strong> Obsidian Black surfaces, Crimson Red <code>WK</code> monogram, crisp white typography, and Gas Safe Amber highlights matching your official logo.</li>
+                <li><strong>Custom Vector Logo &amp; Browser Icon:</strong> Sharp inline SVG emblem plus dedicated browser tab favicon &amp; mobile icon.</li>
+                <li><strong>4× High-Definition Photo Upscaling:</strong> All 6 of your real job photos were upscaled from small ~224px thumbnails to razor-sharp HD without altering any authentic pipework or boiler detail.</li>
+                <li><strong>Mobile-First Ergonomics:</strong> Clean mobile header, large tap-friendly buttons, and 1-tap calling to <strong>07930 000505</strong>.</li>
+              </ul>
+            </div>
+            <div class="impact-pill" data-editable>
+              <strong>What this means for you:</strong> Homeowners judging you on their phone instantly see a sharp, established Gas Safe company—building immediate trust for high-value boiler installs and urgent callouts.
+            </div>
+          </article>
+
+          <article class="feature-card accent-amber">
+            <div>
+              <h3 data-editable>24/7 Live Online Booking (Zero Double-Bookings)</h3>
+              <ul class="feature-list" data-editable>
+                <li><strong>Clean 3-Step Flow:</strong> Customers pick a service, date (next 10 days), and arrival window (Morning 08–12, Midday 12–15, Afternoon 15–18, or Urgent 2-Hour Dispatch) with zero confusing online prices.</li>
+                <li><strong>Live Cloud Slot Locking:</strong> Powered by Firebase Firestore—once a standard slot is taken, it automatically greys out for everyone else in real time, while Urgent 2-Hour emergencies can always get through.</li>
+                <li><strong>Instant Customer Tools:</strong> Generates a booking reference (e.g. <code>WK-2026-482</code>), a 1-tap <code>.ics</code> calendar download, and a 1-tap WhatsApp summary straight to 07930 000505.</li>
+              </ul>
+            </div>
+            <div class="impact-pill" data-editable>
+              <strong>What this means for you:</strong> You stop losing jobs at 10 PM, on weekends, or while driving—customers secure their appointment immediately instead of calling the next plumber on Google.
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div>
+              <h3 data-editable>Automated Branded Email Notifications</h3>
+              <ul class="feature-list" data-editable>
+                <li><strong>Instant Engineer Job Alert:</strong> Every new booking emails you immediately with customer details, postcode, boiler notes, and two giant mobile buttons: <strong>Call Customer</strong> and <strong>Open Postcode in Google Maps</strong>.</li>
+                <li><strong>Instant Customer Confirmation Receipt:</strong> Customers automatically receive a branded WK Heating &amp; Plumbing confirmation email with their reference, slot window, phone button, and WhatsApp button.</li>
+              </ul>
+            </div>
+            <div class="impact-pill" data-editable>
+              <strong>What this means for you:</strong> Zero manual confirmation texts, fewer no-shows, and 1-tap navigation straight to the customer's door.
+            </div>
+          </article>
+
+          <article class="feature-card accent-crimson">
+            <div>
+              <h3 data-editable>Private Mobile Engineer Dispatch Portal &amp; Live ETA</h3>
+              <ul class="feature-list" data-editable>
+                <li><strong>Locked to Authorised WK Accounts:</strong> Protected by Google Sign-In and strict database security rules so customer details stay completely private.</li>
+                <li><strong>Live Mobile Job Queue:</strong> Filter jobs by Emergency, Pending, Confirmed, Dispatched, or Completed and search by postcode, name, or phone.</li>
+                <li><strong>Real-Traffic Live ETA:</strong> Calculate driving time using Google Maps live traffic from <strong>Luton Base (LU1)</strong>, <strong>My Van GPS</strong>, or <strong>Van Postcode/Town</strong>, then send a branded <em>"Engineer On The Way (~25 mins)"</em> email or 1-tap WhatsApp ETA.</li>
+              </ul>
+            </div>
+            <div class="impact-pill" data-editable>
+              <strong>What this means for you:</strong> Delivers the polished "engineer en route" experience of national heating brands—with zero monthly software fees.
+            </div>
+          </article>
+
+          <article class="feature-card full-span">
+            <div>
+              <h3 data-editable>Authentic Proof, Interactive Coverage Map &amp; Local Trust Signals</h3>
+              <ul class="feature-list" data-editable>
+                <li><strong>All 8 Verified 5.0-Star Google Reviews:</strong> Displayed together in a crisp 2-column showcase (4 per column) on both the Home and Our Work pages, spotlighting real local feedback mentioning Waseem by name.</li>
+                <li><strong>Our Work Portfolio with Photo Zoom:</strong> Real Luton, Dunstable, Harpenden, and Hitchin jobs (Baxi PCB repair, Worcester Bosch service, Range Tribune HE unvented cylinder, U-gauge pressure test, diverter diagnostics) with lightbox zoom and <em>"Book Similar Job"</em> links.</li>
+                <li><strong>Interactive Google Maps Coverage Area &amp; Local FAQs:</strong> Live map pinned to Luton &amp; Bedfordshire with response-time targets across 14 towns plus answers to common Gas Safe &amp; boiler questions.</li>
+              </ul>
+            </div>
+            <div class="impact-pill" data-editable>
+              <strong>What this means for you:</strong> Turns hesitant website visitors into confident callers by proving your real workmanship and local presence before they even get in touch.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2 data-editable>All 6 Layers of SEO Built Into Your Website (and Why They Matter)</h2>
+        </div>
+
+        <p class="seo-intro" data-editable>
+          Most standard tradesperson websites look tidy on the surface but stay invisible on Google. Your website was engineered under the hood with <strong>six complete layers of Search Engine Optimisation</strong> so local homeowners actually find you first:
+        </p>
+
+        <div class="seo-grid">
+          <div class="seo-row">
+            <div>
+              <span class="seo-badge local">Layer 01 · Local SEO</span>
+              <h3 class="seo-title" data-editable>Local &amp; Geo-Targeted SEO</h3>
+            </div>
+            <div>
+              <p class="seo-col-label">What We Built</p>
+              <p class="seo-text" data-editable>
+                Embedded UK geographic tags (<code>GB-LUT</code>, Luton coordinates <code>51.8787, -0.4200</code>) and mapped 14 towns plus postcode corridors (<code>LU1–LU7</code>, <code>AL3/AL5</code>, <code>SG4/SG5</code>, <code>HP1–HP2</code>, <code>MK1–MK9</code>) across pages and metadata.
+              </p>
+            </div>
+            <div>
+              <p class="seo-col-label outcome">What It Means for WK</p>
+              <p class="seo-text" data-editable>
+                Signals directly to Google exactly where your vans operate so you appear for high-urgency searches like <em>"emergency boiler repair Luton"</em> and <em>"Gas Safe engineer Dunstable"</em>.
+              </p>
+            </div>
+          </div>
+
+          <div class="seo-row">
+            <div>
+              <span class="seo-badge schema">Layer 02 · Rich Results</span>
+              <h3 class="seo-title" data-editable>Structured Data (Schema.org JSON-LD)</h3>
+            </div>
+            <div>
+              <p class="seo-col-label">What We Built</p>
+              <p class="seo-text" data-editable>
+                Full machine-readable JSON-LD graph declaring <code>HVACBusiness</code> &amp; <code>Plumber</code>, <code>ReserveAction</code> (online booking), 24/7 <code>OpeningHoursSpecification</code>, <code>AggregateRating</code> (5.0 stars), and <code>FAQPage</code> schema.
+              </p>
+            </div>
+            <div>
+              <p class="seo-col-label outcome">What It Means for WK</p>
+              <p class="seo-text" data-editable>
+                Helps Google show <strong>star ratings, 24/7 availability, service towns, and expandable FAQ answers</strong> right in search results—earning far more clicks than plain listings.
+              </p>
+            </div>
+          </div>
+
+          <div class="seo-row">
+            <div>
+              <span class="seo-badge tech">Layer 03 · Crawlability</span>
+              <h3 class="seo-title" data-editable>Technical SEO &amp; Clean Indexing</h3>
+            </div>
+            <div>
+              <p class="seo-col-label">What We Built</p>
+              <p class="seo-text" data-editable>
+                Clean multi-page URLs (<code>/services</code>, <code>/work</code>, <code>/coverage</code>, <code>/booking</code>), XML <code>sitemap.xml</code> with crawl priorities, <code>robots.txt</code> protecting private <code>/admin</code> and <code>/api/</code> routes, <code>en-GB</code> locale, and fast mobile loading.
+              </p>
+            </div>
+            <div>
+              <p class="seo-col-label outcome">What It Means for WK</p>
+              <p class="seo-text" data-editable>
+                Search engines crawl and index every service page smoothly without errors, while fast mobile speed gives you a direct ranking edge over slow, bloated competitor sites.
+              </p>
+            </div>
+          </div>
+
+          <div class="seo-row">
+            <div>
+              <span class="seo-badge onpage">Layer 04 · Buyer Intent</span>
+              <h3 class="seo-title" data-editable>On-Page &amp; Service-Intent SEO</h3>
+            </div>
+            <div>
+              <p class="seo-col-label">What We Built</p>
+              <p class="seo-text" data-editable>
+                Keyword-aligned titles, meta descriptions, clean heading structure (<code>H1–H3</code>), descriptive <code>alt</code> text on every real job photo, and explicit coverage of Worcester Bosch, Vaillant, Viessmann, Ideal, Baxi, CP12s &amp; G3 cylinders.
+              </p>
+            </div>
+            <div>
+              <p class="seo-col-label outcome">What It Means for WK</p>
+              <p class="seo-text" data-editable>
+                Captures profitable specific searches like <em>"Worcester Bosch service Luton"</em>, <em>"Baxi PCB repair"</em>, <em>"Range Tribune cylinder installer"</em>, and <em>"Landlord CP12 Bedfordshire"</em>.
+              </p>
+            </div>
+          </div>
+
+          <div class="seo-row">
+            <div>
+              <span class="seo-badge social">Layer 05 · Referrals</span>
+              <h3 class="seo-title" data-editable>Social Sharing SEO (OpenGraph &amp; X)</h3>
+            </div>
+            <div>
+              <p class="seo-col-label">What We Built</p>
+              <p class="seo-text" data-editable>
+                Complete OpenGraph (<code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>en_GB</code>) and Twitter/X card tags paired with your official WK Heating &amp; Plumbing logo.
+              </p>
+            </div>
+            <div>
+              <p class="seo-col-label outcome">What It Means for WK</p>
+              <p class="seo-text" data-editable>
+                Whenever a past customer shares your link in a <strong>WhatsApp chat, Facebook local group, or Nextdoor recommendation</strong>, it displays a sharp branded preview card with your logo and number.
+              </p>
+            </div>
+          </div>
+
+          <div class="seo-row">
+            <div>
+              <span class="seo-badge geo">Layer 06 · AI Search</span>
+              <h3 class="seo-title" data-editable>AI Search Optimisation (GEO)</h3>
+            </div>
+            <div>
+              <p class="seo-col-label">What We Built</p>
+              <p class="seo-text" data-editable>
+                Structured business entity facts, clear question-and-answer blocks, consistent NAP (Name, Area, Phone), verified customer reviews, and explicit brand/postcode expertise.
+              </p>
+            </div>
+            <div>
+              <p class="seo-col-label outcome">What It Means for WK</p>
+              <p class="seo-text" data-editable>
+                Positions WK Heating &amp; Plumbing to be cited and recommended by <strong>Google AI Overviews, ChatGPT, and voice search</strong> when locals ask for a trusted Gas Safe engineer near Luton.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2 data-editable>Quick 10-Minute Handover Checklist (Details Needed to Go Live)</h2>
+        </div>
+
+        <div class="checklist-grid">
+          <div class="check-item">
+            <h4 data-editable>1. Official Gas Safe Registration Number</h4>
+            <p data-editable>Currently using a placeholder (<code>954821</code>). We will insert your exact Gas Safe ID plus any manufacturer accreditations (Worcester Bosch, Vaillant, G3 Unvented, etc.).</p>
+          </div>
+          <div class="check-item">
+            <h4 data-editable>2. Custom Domain Name</h4>
+            <p data-editable>Connecting your preferred UK domain (e.g. <strong>wkheatingandplumbing.co.uk</strong>) and updating the sitemap, canonical links, and Google Search Console.</p>
+          </div>
+          <div class="check-item">
+            <h4 data-editable>3. Live Email Notification Switch</h4>
+            <p data-editable>The public site already displays <strong>wkheatingandplumbing@gmail.com</strong>; live booking alerts currently go to our private test inbox so we didn't disturb you. Switching them to your Gmail takes under 5 minutes.</p>
+          </div>
+          <div class="check-item">
+            <h4 data-editable>4. Pricing, Extra Services &amp; Portal Users</h4>
+            <p data-editable>Confirm whether you'd like to keep/adjust the homepage Quote Estimator, add extra services (e.g. gas cookers, underfloor heating, commercial work), and confirm which Google emails can sign into the Engineer Portal.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2 data-editable>Optional Next-Level Growth Upgrades (Phase 2)</h2>
+        </div>
+
+        <div class="roadmap-grid">
+          <div class="roadmap-card">
+            <h4 data-editable>Google Business Profile Full Sync</h4>
+            <p data-editable>Connect your live website &amp; direct <code>/booking</code> link to your Google Maps profile, match NAP details identically, and post weekly job photos to climb the Luton Google Map Pack.</p>
+          </div>
+          <div class="roadmap-card">
+            <h4 data-editable>1-Tap 5-Star Google Review Booster</h4>
+            <p data-editable>Add a 1-tap <em>"Request Review"</em> button inside the Engineer Portal so every completed job can trigger a friendly WhatsApp/SMS review link—helping scale from 8 to 50+ five-star reviews.</p>
+          </div>
+          <div class="roadmap-card">
+            <h4 data-editable>Dedicated Town &amp; Service Landing Pages</h4>
+            <p data-editable>Build focused SEO pages targeting each high-value town (e.g. <em>Boiler Repair Luton</em>, <em>Boiler Installation Dunstable</em>, <em>Landlord CP12 Milton Keynes</em>, <em>Harpenden &amp; Hitchin</em>) to capture #1 local rankings.</p>
+          </div>
+          <div class="roadmap-card">
+            <h4 data-editable>11-Month Annual Service &amp; CP12 Reminders</h4>
+            <p data-editable>Automatically remind past customers 11 months later that their boiler service or Landlord CP12 is due—turning one-off jobs into predictable yearly repeat income.</p>
+          </div>
+          <div class="roadmap-card">
+            <h4 data-editable>Analytics, Search Console &amp; Call Tracking</h4>
+            <p data-editable>Track exact monthly visitors, Google search terms, phone call clicks, WhatsApp taps, and completed bookings by town so you can clearly measure return on investment.</p>
+          </div>
+          <div class="roadmap-card">
+            <h4 data-editable>Local Citations, Digital Quotes &amp; Care Plans</h4>
+            <p data-editable>Align Gas Safe, Yell, Checkatrade, Trustpilot &amp; Nextdoor citations pointing to your domain, plus optional PDF quotes, card/payment links, or monthly Boiler Care plans.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2 data-editable>Ready-to-Send Outreach Messages (Editable &amp; 1-Click Copy)</h2>
+        </div>
+
+        <div class="template-stack">
+          <div class="template-card">
+            <div class="template-head">
+              <span>Option A — Short WhatsApp / SMS Opener</span>
+              <button type="button" class="copy-btn" data-copy-target="whatsappTemplate">Copy WhatsApp Message</button>
+            </div>
+            <div class="template-body" id="whatsappTemplate" data-editable>Hi Waseem, I came across WK Heating &amp; Plumbing on Google and was really impressed by your 5-star reviews in Luton—especially how customers mention your neat pipework and quick response.
+
+I noticed you don't have a dedicated website with 24/7 online booking yet, so I went ahead and built a live working demo specifically for WK Heating &amp; Plumbing using your logo, HD upscaled versions of your real job photos, and your verified Google reviews. It includes live online booking, automated email alerts, a private mobile Engineer Dispatch Portal with live traffic ETAs, and full Luton &amp; Bedfordshire local SEO.
+
+You can preview it right on your phone here: <span class="placeholder">[INSERT LIVE DEMO LINK]</span>
+
+No obligation at all—if you like it, I'd love to put it on your own domain and switch the live alerts over to your email. Happy to walk you through it for 5 minutes whenever you're off the tools!</div>
+          </div>
+
+          <div class="template-card">
+            <div class="template-head">
+              <span>Option B — Cold Pitch Email</span>
+              <button type="button" class="copy-btn" data-copy-target="emailTemplate">Copy Email</button>
+            </div>
+            <div class="template-body" id="emailTemplate" data-editable>Subject: Built a live website &amp; 24/7 booking demo for WK Heating &amp; Plumbing (Luton)
+
+Hi Waseem,
+
+I came across WK Heating &amp; Plumbing on Google while looking at top-rated Gas Safe engineers in Luton &amp; Bedfordshire. Your 5.0-star reviews really stand out—especially how happy local homeowners are with your workmanship and same-day response.
+
+Since you don't currently have a full website capturing emergency and installation searches 24/7, I put together a working custom demo built around your exact branding, high-definition restored versions of your real job photos, and all 8 of your verified Google reviews:
+
+Live Demo: <span class="placeholder">[INSERT LIVE DEMO LINK]</span>
+
+What is already working inside the demo:
+• 24/7 Live Online Booking (Morning, Midday, Afternoon &amp; Urgent 2-Hour Dispatch slots with automatic double-booking prevention + 1-tap WhatsApp summary)
+• Automated Branded Email Alerts (instant job alert with 1-tap Call Customer &amp; Google Maps buttons + instant customer confirmation receipt)
+• Private Mobile Engineer Dispatch Portal (Google-protected dashboard with live Google Maps traffic ETA calculation and 1-tap "Engineer On The Way" customer alerts)
+• Full 6-Layer Local, Technical, Schema &amp; AI Search SEO targeting Luton, Dunstable, Milton Keynes, Leighton Buzzard, Hemel Hempstead, Harpenden, Redbourn &amp; Hitchin
+
+I have attached a visual breakdown of everything built so far, what it does for your business, and the quick details (like your real Gas Safe number and preferred domain) needed if you'd like to take it live.
+
+Would you be open to a quick 5-minute chat this week to see if you'd like to launch it for WK Heating &amp; Plumbing?
+
+Best regards,
+<span class="placeholder">[YOUR NAME]</span>
+<span class="placeholder">[YOUR PHONE / EMAIL]</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="proposal-footer">
+      <div data-editable>
+        <strong>WK Heating &amp; Plumbing — Website &amp; Digital Growth Proposal</strong> · Luton &amp; Bedfordshire
+      </div>
+      <div data-editable>
+        Prepared by <span class="placeholder">[YOUR NAME / AGENCY]</span> · <span class="placeholder">[YOUR CONTACT]</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'wk_pitch_proposal_v1';
+      const sheet = document.getElementById('proposalSheet');
+      const toggleBtn = document.getElementById('toggleEditBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const printBtn = document.getElementById('printBtn');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const originalHtml = sheet.innerHTML;
+      let isEditing = false;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          sheet.innerHTML = saved;
+        }
+      } catch (e) {}
+
+      function bindCopyButtons() {
+        document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+          btn.onclick = async () => {
+            const target = document.getElementById(btn.getAttribute('data-copy-target'));
+            if (!target) return;
+            try {
+              await navigator.clipboard.writeText(target.innerText.trim());
+              const prev = btn.textContent;
+              btn.textContent = 'Copied!';
+              setTimeout(() => {
+                btn.textContent = prev;
+              }, 1600);
+            } catch (e) {
+              btn.textContent = 'Select & Copy';
+              setTimeout(() => {
+                btn.textContent = 'Copy';
+              }, 1600);
+            }
+          };
+        });
+      }
+
+      function applyEditableState() {
+        sheet.classList.toggle('is-editing', isEditing);
+        sheet.querySelectorAll('[data-editable]').forEach((el) => {
+          el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+          el.setAttribute('spellcheck', isEditing ? 'true' : 'false');
+        });
+        toggleBtn.classList.toggle('active', isEditing);
+        toggleBtn.textContent = isEditing ? 'Done Editing' : 'Edit Text';
+        statusDot.classList.toggle('editing', isEditing);
+        statusText.innerHTML = isEditing
+          ? '<strong>Edit Mode Active</strong> — Click any highlighted section to edit; changes auto-save in your browser'
+          : 'Read Mode — Click <strong>Edit Text</strong> to customize any line before sending or saving as PDF';
+      }
+
+      sheet.addEventListener('input', () => {
+        if (!isEditing) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, sheet.innerHTML);
+        } catch (e) {}
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        isEditing = !isEditing;
+        applyEditableState();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        sheet.innerHTML = originalHtml;
+        bindCopyButtons();
+        applyEditableState();
+      });
+
+      printBtn.addEventListener('click', () => {
+        if (isEditing) {
+          isEditing = false;
+          applyEditableState();
+        }
+        window.print();
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        const wasEditing = isEditing;
+        if (wasEditing) {
+          isEditing = false;
+          applyEditableState();
+        }
+        const cloneDoc = document.documentElement.cloneNode(true);
+        const clonedSheet = cloneDoc.querySelector('#proposalSheet');
+        if (clonedSheet) {
+          clonedSheet.classList.remove('is-editing');
+          clonedSheet.querySelectorAll('[contenteditable]').forEach((el) => {
+            el.removeAttribute('contenteditable');
+          });
+        }
+        const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'WK-Heating-Plumbing-Proposal.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        if (wasEditing) {
+          isEditing = true;
+          applyEditableState();
+        }
+      });
+
+      bindCopyButtons();
+      applyEditableState();
+    })();
+  </script>
+</body>
+</html>

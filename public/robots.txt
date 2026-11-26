@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /wk-heating-pitch.html
+
+Sitemap: https://wkheatingandplumbing.co.uk/sitemap.xml
