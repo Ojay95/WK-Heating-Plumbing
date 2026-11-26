@@ -4,7 +4,9 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Download,
   ExternalLink,
+  FileSpreadsheet,
   Loader2,
   Lock,
   LogOut,
@@ -44,6 +46,11 @@ import {
   type BookingRecord,
   type BookingStatus,
 } from '../data/wkData.ts';
+import {
+  exportBookingsToCsv,
+  exportBookingsToExcel,
+  formatBookingStatusLabel,
+} from '../lib/exportBookings.ts';
 
 interface EngineerPortalModalProps {
   open: boolean;
@@ -90,6 +97,8 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
   const [activeTab, setActiveTab] = useState<QueueTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [updatingBookingId, setUpdatingBookingId] = useState<string | null>(null);
+  const [exportingExcel, setExportingExcel] = useState(false);
 
   // Live-ETA Dispatch Modal state
   const [dispatchBooking, setDispatchBooking] = useState<BookingRecord | null>(null);
@@ -203,8 +212,11 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
     [bookings]
   );
 
-  // Sync slotLock status when booking is completed or cancelled
-  const syncSlotLockStatus = async (booking: BookingRecord, nextStatus: 'completed' | 'cancelled') => {
+  // Sync slotLock status when booking moves to/from completed or cancelled
+  const syncSlotLockStatus = async (
+    booking: BookingRecord,
+    nextStatus: 'booked' | 'completed' | 'cancelled'
+  ) => {
     const slotLockId =
       booking.slotId === 'urgent'
         ? `${booking.date}__urgent__${booking.id}`
@@ -217,6 +229,8 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
   };
 
   const handleQuickStatusUpdate = async (booking: BookingRecord, nextStatus: BookingStatus) => {
+    if (booking.status === nextStatus || updatingBookingId === booking.id) return;
+    setUpdatingBookingId(booking.id);
     try {
       await updateDoc(doc(db, 'bookings', booking.id), {
         status: nextStatus,
@@ -224,10 +238,35 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
       });
       if (nextStatus === 'completed' || nextStatus === 'cancelled') {
         await syncSlotLockStatus(booking, nextStatus);
+      } else if (booking.status === 'completed' || booking.status === 'cancelled') {
+        await syncSlotLockStatus(booking, 'booked');
       }
-      setStatusFeedback(`Updated ${booking.reference} to ${nextStatus}.`);
+      setStatusFeedback(
+        `Updated ${booking.reference} to ${formatBookingStatusLabel(nextStatus)}.`
+      );
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `bookings/${booking.id}`);
+    } finally {
+      setUpdatingBookingId(null);
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (bookings.length === 0) return;
+    exportBookingsToCsv(bookings);
+    setStatusFeedback(`Exported all ${bookings.length} bookings to CSV.`);
+  };
+
+  const handleExportExcel = async () => {
+    if (bookings.length === 0 || exportingExcel) return;
+    setExportingExcel(true);
+    try {
+      await exportBookingsToExcel(bookings);
+      setStatusFeedback(`Exported all ${bookings.length} bookings to Excel (.xlsx).`);
+    } catch {
+      setStatusFeedback('Could not generate Excel file. Please try Export CSV instead.');
+    } finally {
+      setExportingExcel(false);
     }
   };
 
@@ -578,47 +617,70 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
               </div>
             )}
 
-            {/* Tabs & Search */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: 'all', label: 'All', count: counts.all },
-                    { id: 'emergency', label: 'Emergency', count: counts.emergency },
-                    { id: 'pending', label: 'Pending', count: counts.pending },
-                    { id: 'confirmed', label: 'Confirmed', count: counts.confirmed },
-                    { id: 'dispatched', label: 'Dispatched', count: counts.dispatched },
-                    { id: 'completed', label: 'Completed', count: counts.completed },
-                  ] as const
-                ).map((tab) => {
-                  const active = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap tabular-nums ${
-                        active
-                          ? tab.id === 'emergency'
-                            ? 'bg-[#DC2626] text-white'
-                            : 'bg-white text-[#090B0F]'
-                          : 'bg-[#11141B] border border-white/10 text-slate-300 hover:border-white/25'
-                      }`}
-                    >
-                      {tab.label} ({tab.count})
-                    </button>
-                  );
-                })}
+            {/* Tabs, Search & Export Controls */}
+            <div className="space-y-3">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: 'all', label: 'All', count: counts.all },
+                      { id: 'pending', label: 'New', count: counts.pending },
+                      { id: 'confirmed', label: 'Confirmed', count: counts.confirmed },
+                      { id: 'dispatched', label: 'Dispatched', count: counts.dispatched },
+                      { id: 'completed', label: 'Completed', count: counts.completed },
+                      { id: 'emergency', label: 'Emergency', count: counts.emergency },
+                    ] as const
+                  ).map((tab) => {
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap tabular-nums ${
+                          active
+                            ? tab.id === 'emergency'
+                              ? 'bg-[#DC2626] text-white'
+                              : 'bg-white text-[#090B0F]'
+                            : 'bg-[#11141B] border border-white/10 text-slate-300 hover:border-white/25'
+                        }`}
+                      >
+                        {tab.label} ({tab.count})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={bookings.length === 0}
+                    onClick={handleExportCsv}
+                    className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#11141B] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#FACC15]" />
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    disabled={bookings.length === 0 || exportingExcel}
+                    onClick={() => void handleExportExcel()}
+                    className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5" />
+                    {exportingExcel ? 'Exporting…' : 'Export Excel'}
+                  </button>
+                </div>
               </div>
 
-              <div className="relative w-full lg:w-72 shrink-0">
+              <div className="relative w-full sm:max-w-sm">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search ref, postcode, name…"
-                  className="w-full min-h-[42px] rounded-lg bg-[#11141B] border border-white/15 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-[#DC2626] focus:outline-none"
+                  placeholder="Search ref, postcode, name, phone…"
+                  className="w-full min-h-[40px] rounded-lg bg-[#11141B] border border-white/15 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-[#DC2626] focus:outline-none"
                 />
               </div>
             </div>
@@ -658,8 +720,18 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
                               {booking.reference}
                             </span>
                             <span className="text-slate-500">·</span>
-                            <span className="font-semibold uppercase tracking-wide text-slate-300">
-                              {booking.status}
+                            <span
+                              className={`font-semibold uppercase tracking-wide ${
+                                booking.status === 'completed'
+                                  ? 'text-emerald-400'
+                                  : booking.status === 'dispatched'
+                                    ? 'text-[#DC2626]'
+                                    : booking.status === 'confirmed'
+                                      ? 'text-sky-400'
+                                      : 'text-[#FACC15]'
+                              }`}
+                            >
+                              {formatBookingStatusLabel(booking.status)}
                             </span>
                             {booking.isUrgent && (
                               <>
@@ -706,6 +778,54 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
                         </div>
                       </div>
 
+                      {/* Manual Job Status Toggle */}
+                      <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
+                          Job Status
+                        </span>
+                        <div
+                          className="grid grid-cols-2 sm:inline-flex gap-1.5"
+                          role="group"
+                          aria-label={`Change status for ${booking.reference}`}
+                        >
+                          {(
+                            [
+                              { value: 'pending', label: 'New' },
+                              { value: 'confirmed', label: 'Confirmed' },
+                              { value: 'dispatched', label: 'Dispatched' },
+                              { value: 'completed', label: 'Completed' },
+                            ] as const
+                          ).map((opt) => {
+                            const isCurrent = booking.status === opt.value;
+                            const isBusy = updatingBookingId === booking.id;
+                            const activeStyle =
+                              opt.value === 'completed'
+                                ? 'bg-emerald-600 border-emerald-500 text-white'
+                                : opt.value === 'dispatched'
+                                  ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                                  : opt.value === 'confirmed'
+                                    ? 'bg-sky-600 border-sky-500 text-white'
+                                    : 'bg-[#FACC15] border-[#FACC15] text-[#090B0F]';
+
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleQuickStatusUpdate(booking, opt.value)}
+                                className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                                  isCurrent
+                                    ? activeStyle
+                                    : 'bg-[#090B0F] border-white/15 text-slate-300 hover:border-white/35 hover:text-white'
+                                } ${isBusy ? 'opacity-60 cursor-wait' : ''}`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
                       {/* Engineer Action Row */}
                       <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
                         <a
@@ -745,17 +865,6 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
                           <MessageCircle className="h-3.5 w-3.5" />
                           WhatsApp ETA
                         </a>
-
-                        {booking.status !== 'completed' && (
-                          <button
-                            type="button"
-                            onClick={() => void handleQuickStatusUpdate(booking, 'completed')}
-                            className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 ml-auto"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Mark Done
-                          </button>
-                        )}
                       </div>
                     </article>
                   );
