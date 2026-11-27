@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Compass,
   Download,
@@ -27,8 +28,6 @@ import {
   collection,
   doc,
   onSnapshot,
-  orderBy,
-  query,
   serverTimestamp,
   updateDoc,
 } from 'firebase/firestore';
@@ -36,7 +35,6 @@ import {
   auth,
   db,
   googleProvider,
-  handleFirestoreError,
   isAuthorisedEngineerUser,
   OperationType,
 } from '../lib/firebase.ts';
@@ -85,6 +83,54 @@ function buildCustomerWhatsAppHref(phone: string, text: string): string {
   return buildWhatsAppUrl(text);
 }
 
+function getBookingSortMs(booking: BookingRecord): number {
+  const ts = booking.createdAt as
+    | { toMillis?: () => number; seconds?: number; nanoseconds?: number }
+    | string
+    | number
+    | null
+    | undefined;
+  if (ts && typeof ts === 'object') {
+    if (typeof ts.toMillis === 'function') return ts.toMillis();
+    if (typeof ts.seconds === 'number') return ts.seconds * 1000;
+  }
+  if (typeof ts === 'number' && Number.isFinite(ts)) return ts;
+  if (typeof ts === 'string') {
+    const parsed = Date.parse(ts);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  // Fallback to timestamp embedded in booking id (bk_<epochMs>_...) or booking date
+  const idMatch = /^bk_(\d{10,15})_/.exec(booking.id);
+  if (idMatch) return Number(idMatch[1]);
+  const dateParsed = Date.parse(booking.date);
+  return Number.isNaN(dateParsed) ? 0 : dateParsed;
+}
+
+function logPortalFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string
+): string {
+  const rawMessage = error instanceof Error ? error.message : String(error);
+  console.error(
+    'Firestore Error: ',
+    JSON.stringify({
+      error: rawMessage,
+      operationType,
+      path,
+      authInfo: {
+        userId: auth.currentUser?.uid,
+        email: auth.currentUser?.email,
+        emailVerified: auth.currentUser?.emailVerified,
+      },
+    })
+  );
+  if (rawMessage.toLowerCase().includes('permission')) {
+    return 'Firestore permission denied. Please make sure you are signed in with an authorised engineer Google account and refresh the page.';
+  }
+  return `Could not sync with Firestore (${rawMessage}). Please try again.`;
+}
+
 export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, onClose }) => {
   const [user, setUser] = useState<User | null>(auth.currentUser);
   const [authReady, setAuthReady] = useState(false);
@@ -97,6 +143,7 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
   const [activeTab, setActiveTab] = useState<QueueTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [portalError, setPortalError] = useState<string | null>(null);
   const [updatingBookingId, setUpdatingBookingId] = useState<string | null>(null);
   const [exportingExcel, setExportingExcel] = useState(false);
 
@@ -129,27 +176,31 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
 
   const isAuthorised = useMemo(() => isAuthorisedEngineerUser(user), [user]);
 
-  // Only subscribe to Firestore bookings when modal is open AND user is verified authorised engineer
+  // Subscribe to all Firestore bookings when modal is open AND user is verified authorised engineer
   useEffect(() => {
     if (!open || !authReady || !isAuthorised) {
       setBookings([]);
+      setPortalError(null);
       return;
     }
     setLoadingQueue(true);
-    const q = query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
+    setPortalError(null);
     const unsub = onSnapshot(
-      q,
+      collection(db, 'bookings'),
       (snap) => {
-        const list: BookingRecord[] = snap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<BookingRecord, 'id'>),
-        }));
+        const list: BookingRecord[] = snap.docs
+          .map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<BookingRecord, 'id'>),
+          }))
+          .sort((a, b) => getBookingSortMs(b) - getBookingSortMs(a));
         setBookings(list);
         setLoadingQueue(false);
+        setPortalError(null);
       },
       (err) => {
         setLoadingQueue(false);
-        handleFirestoreError(err, OperationType.LIST, 'bookings');
+        setPortalError(logPortalFirestoreError(err, OperationType.LIST, 'bookings'));
       }
     );
     return () => unsub();
@@ -230,7 +281,15 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
 
   const handleQuickStatusUpdate = async (booking: BookingRecord, nextStatus: BookingStatus) => {
     if (booking.status === nextStatus || updatingBookingId === booking.id) return;
+    const previousStatus = booking.status;
+    setPortalError(null);
     setUpdatingBookingId(booking.id);
+
+    // Immediate live optimistic update so status, dropdown, and filter counts react instantly
+    setBookings((prev) =>
+      prev.map((item) => (item.id === booking.id ? { ...item, status: nextStatus } : item))
+    );
+
     try {
       await updateDoc(doc(db, 'bookings', booking.id), {
         status: nextStatus,
@@ -238,14 +297,20 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
       });
       if (nextStatus === 'completed' || nextStatus === 'cancelled') {
         await syncSlotLockStatus(booking, nextStatus);
-      } else if (booking.status === 'completed' || booking.status === 'cancelled') {
+      } else if (previousStatus === 'completed' || previousStatus === 'cancelled') {
         await syncSlotLockStatus(booking, 'booked');
       }
       setStatusFeedback(
-        `Updated ${booking.reference} to ${formatBookingStatusLabel(nextStatus)}.`
+        `Saved ${booking.reference} as ${formatBookingStatusLabel(nextStatus)}.`
       );
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `bookings/${booking.id}`);
+      // Revert optimistic state if Firestore rejected the update
+      setBookings((prev) =>
+        prev.map((item) => (item.id === booking.id ? { ...item, status: previousStatus } : item))
+      );
+      setPortalError(
+        logPortalFirestoreError(err, OperationType.UPDATE, `bookings/${booking.id}`)
+      );
     } finally {
       setUpdatingBookingId(null);
     }
@@ -451,9 +516,28 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
 
     try {
       await updateDoc(doc(db, 'bookings', dispatchBooking.id), updatePayload);
+      setBookings((prev) =>
+        prev.map((item) =>
+          item.id === dispatchBooking.id
+            ? {
+                ...item,
+                status: dispatchActionMode,
+                etaMinutes: safeEta,
+                etaWindow: etaWindow.slice(0, 64),
+                etaOrigin: originSummary.slice(0, 140),
+                etaDistanceText: (etaCalc?.distanceText || 'Local Luton route').slice(0, 64),
+                engineerNote: engineerNote.trim().slice(0, 600),
+                dispatchedAt: String(updatePayload.dispatchedAt),
+              }
+            : item
+        )
+      );
     } catch (err) {
       setDispatchSending(false);
-      handleFirestoreError(err, OperationType.UPDATE, `bookings/${dispatchBooking.id}`);
+      setEtaError(
+        logPortalFirestoreError(err, OperationType.UPDATE, `bookings/${dispatchBooking.id}`)
+      );
+      return;
     }
 
     // Call authenticated /api/bookings/dispatch-notify to send Live-ETA HTML email
@@ -601,6 +685,25 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
         ) : (
           /* Authorised Engineer Dispatch Queue */
           <div className="p-4 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+            {portalError && (
+              <div
+                role="alert"
+                className="rounded-lg bg-red-500/15 border border-red-500/40 px-4 py-3 text-xs sm:text-sm text-red-200 flex items-center justify-between gap-3"
+              >
+                <span className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC2626]" />
+                  {portalError}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPortalError(null)}
+                  className="text-xs underline shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
             {statusFeedback && (
               <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-4 py-3 text-xs sm:text-sm text-emerald-200 flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
@@ -767,62 +870,77 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
                           )}
                         </div>
 
-                        <div className="text-left sm:text-right shrink-0">
+                        <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
+                          {/* Compact Click-to-Open Job Status Dropdown Box */}
+                          <div className="flex items-center gap-2">
+                            <label
+                              htmlFor={`status-select-${booking.id}`}
+                              className="text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+                            >
+                              Status
+                            </label>
+                            <div className="relative">
+                              <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full ${
+                                  booking.status === 'completed'
+                                    ? 'bg-emerald-400'
+                                    : booking.status === 'dispatched'
+                                      ? 'bg-[#DC2626]'
+                                      : booking.status === 'confirmed'
+                                        ? 'bg-sky-400'
+                                        : 'bg-[#FACC15]'
+                                }`}
+                              />
+                              <select
+                                id={`status-select-${booking.id}`}
+                                aria-label={`Job status for ${booking.reference}`}
+                                value={booking.status}
+                                disabled={updatingBookingId === booking.id}
+                                onChange={(e) =>
+                                  void handleQuickStatusUpdate(
+                                    booking,
+                                    e.target.value as BookingStatus
+                                  )
+                                }
+                                className={`min-h-[36px] appearance-none cursor-pointer rounded-lg border pl-6 pr-8 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#DC2626]/60 ${
+                                  booking.status === 'completed'
+                                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+                                    : booking.status === 'dispatched'
+                                      ? 'bg-[#DC2626]/15 border-[#DC2626]/50 text-red-100'
+                                      : booking.status === 'confirmed'
+                                        ? 'bg-sky-500/15 border-sky-500/40 text-sky-200'
+                                        : 'bg-[#FACC15]/15 border-[#FACC15]/45 text-[#FACC15]'
+                                } ${updatingBookingId === booking.id ? 'opacity-65 cursor-wait' : 'hover:brightness-110'}`}
+                              >
+                                <option value="pending" className="bg-[#090B0F] text-white">
+                                  New
+                                </option>
+                                <option value="confirmed" className="bg-[#090B0F] text-white">
+                                  Confirmed
+                                </option>
+                                <option value="dispatched" className="bg-[#090B0F] text-white">
+                                  Dispatched
+                                </option>
+                                <option value="completed" className="bg-[#090B0F] text-white">
+                                  Completed
+                                </option>
+                              </select>
+                              {updatingBookingId === booking.id ? (
+                                <Loader2 className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 animate-spin text-slate-300" />
+                              ) : (
+                                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-current opacity-80" />
+                              )}
+                            </div>
+                          </div>
+
                           {booking.estimatedMax > 0 && (
                             <p className="font-mono text-sm font-bold text-white tabular-nums">
                               £{booking.estimatedMin.toLocaleString('en-GB')} – £
                               {booking.estimatedMax.toLocaleString('en-GB')}
                             </p>
                           )}
-                          <p className="text-xs text-slate-400 mt-0.5">{booking.email}</p>
-                        </div>
-                      </div>
-
-                      {/* Manual Job Status Toggle */}
-                      <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
-                          Job Status
-                        </span>
-                        <div
-                          className="grid grid-cols-2 sm:inline-flex gap-1.5"
-                          role="group"
-                          aria-label={`Change status for ${booking.reference}`}
-                        >
-                          {(
-                            [
-                              { value: 'pending', label: 'New' },
-                              { value: 'confirmed', label: 'Confirmed' },
-                              { value: 'dispatched', label: 'Dispatched' },
-                              { value: 'completed', label: 'Completed' },
-                            ] as const
-                          ).map((opt) => {
-                            const isCurrent = booking.status === opt.value;
-                            const isBusy = updatingBookingId === booking.id;
-                            const activeStyle =
-                              opt.value === 'completed'
-                                ? 'bg-emerald-600 border-emerald-500 text-white'
-                                : opt.value === 'dispatched'
-                                  ? 'bg-[#DC2626] border-[#DC2626] text-white'
-                                  : opt.value === 'confirmed'
-                                    ? 'bg-sky-600 border-sky-500 text-white'
-                                    : 'bg-[#FACC15] border-[#FACC15] text-[#090B0F]';
-
-                            return (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => void handleQuickStatusUpdate(booking, opt.value)}
-                                className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                                  isCurrent
-                                    ? activeStyle
-                                    : 'bg-[#090B0F] border-white/15 text-slate-300 hover:border-white/35 hover:text-white'
-                                } ${isBusy ? 'opacity-60 cursor-wait' : ''}`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
+                          <p className="text-xs text-slate-400">{booking.email}</p>
                         </div>
                       </div>
 

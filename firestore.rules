@@ -31,7 +31,7 @@ service cloud.firestore {
     function isAuthorisedEngineerEmail() {
       return isVerifiedUser()
         && request.auth.token.email is string
-        && request.auth.token.email in [
+        && request.auth.token.email.lower() in [
           'cosmoliveng@gmail.com',
           'wkheatingandplumbing@gmail.com',
           'aventtur26@gmail.com'
@@ -191,7 +191,7 @@ service cloud.firestore {
     // Collection 1: Customer Bookings (strict PII isolation)
     match /bookings/{bookingId} {
       allow get: if isValidId(bookingId) && isEngineer();
-      allow list: if isEngineer() && existing().reference is string;
+      allow list: if isEngineer();
 
       // Public 24/7 customer booking creation (strictly validated, forced pending, server timestamps)
       allow create: if isValidId(bookingId)
@@ -236,7 +236,7 @@ service cloud.firestore {
     // Collection 2: PII-Free Live Slot Availability Locks
     match /slotLocks/{slotLockId} {
       allow get: if isValidId(slotLockId);
-      allow list: if existing().date is string && existing().slotId is string;
+      allow list: if request.query.limit <= 250;
 
       // Atomically synchronized with booking creation via existsAfter
       allow create: if isValidId(slotLockId)

@@ -15,6 +15,7 @@ import {
 import {
   collection,
   doc,
+  limit,
   onSnapshot,
   query,
   serverTimestamp,
@@ -109,7 +110,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ prefill }) => {
 
   useEffect(() => {
     const todayIso = days[0].iso;
-    const q = query(collection(db, 'slotLocks'), where('date', '>=', todayIso));
+    const q = query(collection(db, 'slotLocks'), where('date', '>=', todayIso), limit(250));
     const unsubscribe = onSnapshot(
       q,
       (snap) => {
