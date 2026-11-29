@@ -3,6 +3,7 @@ import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { Header, type AppRoute } from './components/Header.tsx';
 import { Footer } from './components/Footer.tsx';
 import { EngineerPortalModal } from './components/EngineerPortalModal.tsx';
+import { WhatsAppChatWidget } from './components/WhatsAppChatWidget.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { ServicesPage } from './pages/ServicesPage.tsx';
 import { WorkPage } from './pages/WorkPage.tsx';
@@ -142,6 +143,8 @@ export default function App() {
             }
           }}
         />
+
+        <WhatsAppChatWidget hidden={adminOpen} />
       </div>
     </ErrorBoundary>
   );

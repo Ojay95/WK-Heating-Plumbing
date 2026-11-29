@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
   <title>WK Heating &amp; Plumbing — Website &amp; Digital Growth Proposal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,6 +49,7 @@
       print-color-adjust: exact;
     }
 
+    /* Sticky Editor Toolbar (Hidden in Print / PDF) */
     .toolbar {
       position: sticky;
       top: 0;
@@ -127,6 +127,7 @@
       border-color: var(--crimson-dark);
     }
 
+    /* Main Proposal Sheet */
     .sheet {
       max-width: 960px;
       margin: 28px auto 64px;
@@ -137,6 +138,7 @@
       border: 1px solid var(--slate-200);
     }
 
+    /* Visual Edit Mode Cue */
     .is-editing [data-editable] {
       outline: 1.5px dashed rgba(220, 38, 38, 0.45);
       outline-offset: 3px;
@@ -153,6 +155,7 @@
       background: rgba(255, 255, 255, 0.08);
     }
 
+    /* Hero Cover Header */
     .hero {
       background: linear-gradient(135deg, #090b0f 0%, #141923 68%, #260d11 100%);
       color: #ffffff;
@@ -277,6 +280,7 @@
       margin-top: 4px;
     }
 
+    /* Body Sections */
     .content {
       padding: 40px 44px 48px;
     }
@@ -332,6 +336,7 @@
       color: var(--slate-950);
     }
 
+    /* Feature Cards */
     .feature-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -399,6 +404,7 @@
       color: #064e3b;
     }
 
+    /* SEO Table / Cards */
     .seo-intro {
       color: var(--slate-600);
       font-size: 14.5px;
@@ -487,6 +493,7 @@
       margin: 0;
     }
 
+    /* Checklist & Roadmap */
     .checklist-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -543,71 +550,11 @@
       color: #cbd5e1;
     }
 
-    .template-stack {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    .template-card {
-      background: #f8fafc;
-      border: 1px solid var(--slate-200);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .template-head {
-      background: var(--obsidian-soft);
-      color: #ffffff;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .template-head span {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .copy-btn {
-      appearance: none;
-      background: var(--crimson);
-      border: none;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .copy-btn:hover {
-      background: var(--crimson-dark);
-    }
-
-    .template-body {
-      padding: 18px 20px;
-      font-size: 14px;
-      color: var(--slate-700);
-      white-space: pre-line;
-    }
-
-    .placeholder {
-      background: #fef08a;
-      color: #713f12;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
+    /* Footer */
     .proposal-footer {
       background: var(--obsidian);
       color: #94a3b8;
-      padding: 24px 44px;
+      padding: 22px 44px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -621,7 +568,8 @@
       color: #ffffff;
     }
 
-    @media (max-width: 780px) {
+    /* Responsive (Screen Only — keeps multi-column layout in PDF/Print) */
+    @media screen and (max-width: 780px) {
       .hero,
       .content,
       .proposal-footer {
@@ -649,15 +597,18 @@
       }
     }
 
+    /* Clean Print / PDF Export */
     @media print {
       @page {
-        margin: 10mm;
+        size: A4 portrait;
+        margin: 8mm 8mm 9mm 8mm;
       }
       body {
         background: #ffffff;
+        font-size: 12px;
+        line-height: 1.48;
       }
-      .toolbar,
-      .copy-btn {
+      .toolbar {
         display: none !important;
       }
       .sheet {
@@ -666,32 +617,189 @@
         border: none;
         border-radius: 0;
         max-width: none;
+        width: 100%;
+      }
+      .hero {
+        padding: 24px 28px 20px;
+        break-inside: avoid;
+      }
+      .hero-top {
+        margin-bottom: 16px;
+      }
+      .wk-box {
+        font-size: 22px;
+        padding: 4px 10px;
+      }
+      .wk-text {
+        font-size: 11px;
+      }
+      .hero-meta-badge {
+        font-size: 10px;
+        padding: 4px 9px;
+      }
+      .hero-kicker {
+        font-size: 10px;
+        margin-bottom: 6px;
+      }
+      .hero h1 {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+      .hero-sub {
+        font-size: 12.5px;
+        margin-bottom: 16px;
+      }
+      .hero-stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding-top: 14px;
+      }
+      .stat-tile {
+        padding: 9px 11px;
+      }
+      .stat-value {
+        font-size: 15px;
+      }
+      .stat-label {
+        font-size: 10.5px;
+      }
+      .content {
+        padding: 20px 26px 22px;
+      }
+      .lead-box {
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        font-size: 12.5px;
+      }
+      .section {
+        margin-bottom: 20px;
+      }
+      .section-header {
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .section h2 {
+        font-size: 16.5px;
+      }
+      .section-num {
+        font-size: 11px;
+        padding: 2px 7px;
+      }
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+      .feature-card {
+        padding: 13px 15px;
+        gap: 9px;
+      }
+      .feature-card.full-span {
+        grid-column: span 2;
+      }
+      .feature-card h3 {
+        font-size: 13.5px;
+        margin-bottom: 6px;
+      }
+      .feature-list {
+        font-size: 11.5px;
+        padding-left: 15px;
+      }
+      .feature-list li {
+        margin-bottom: 4px;
+      }
+      .impact-pill {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+      .seo-intro {
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+      .seo-grid {
+        gap: 9px;
+      }
+      .seo-row {
+        grid-template-columns: 155px 1fr 1fr;
+        gap: 12px;
+        padding: 11px 14px;
+      }
+      .seo-badge {
+        font-size: 9.5px;
+        padding: 3px 7px;
+        margin-bottom: 4px;
+      }
+      .seo-title {
+        font-size: 12.5px;
+      }
+      .seo-col-label {
+        font-size: 9.5px;
+      }
+      .seo-text {
+        font-size: 11.5px;
+      }
+      .checklist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .check-item {
+        padding: 11px 13px;
+      }
+      .check-item h4 {
+        font-size: 12.5px;
+        margin-bottom: 3px;
+      }
+      .check-item p {
+        font-size: 11.5px;
+      }
+      .roadmap-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .roadmap-card {
+        padding: 12px 14px;
+      }
+      .roadmap-card h4 {
+        font-size: 12.5px;
+        margin-bottom: 4px;
+      }
+      .roadmap-card p {
+        font-size: 11.5px;
+      }
+      .proposal-footer {
+        padding: 14px 26px;
+        font-size: 11px;
       }
       .feature-card,
       .seo-row,
       .check-item,
       .roadmap-card,
-      .template-card {
+      .lead-box,
+      .proposal-footer {
         break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
 </head>
 <body>
+  <!-- Interactive Toolbar (hidden automatically when printing or saving to PDF) -->
   <div class="toolbar" id="editorToolbar">
     <div class="toolbar-left">
       <span class="toolbar-dot" id="statusDot"></span>
-      <span id="statusText">Read Mode — Click <strong>Edit Text</strong> to customize any line before sending or saving as PDF</span>
+      <span id="statusText">Read Mode — Click <strong>Edit Text</strong> to customize any line, or download the ready-to-send PDF</span>
     </div>
     <div class="toolbar-actions">
       <button type="button" class="tb-btn" id="toggleEditBtn">Edit Text</button>
       <button type="button" class="tb-btn" id="resetBtn">Reset</button>
-      <button type="button" class="tb-btn" id="downloadBtn">Download Edited HTML</button>
-      <button type="button" class="tb-btn primary" id="printBtn">Print / Save as PDF</button>
+      <a class="tb-btn" href="/WK-Heating-Plumbing-Proposal.pdf" download="WK-Heating-Plumbing-Proposal.pdf" style="text-decoration:none;">Download PDF</a>
+      <button type="button" class="tb-btn primary" id="printBtn">Print / Save Edited PDF</button>
     </div>
   </div>
 
   <main class="sheet" id="proposalSheet">
+    <!-- HERO HEADER -->
     <header class="hero">
       <div class="hero-top">
         <div class="brand-lockup">
@@ -734,6 +842,7 @@
         <strong>Why we built this first:</strong> WK Heating &amp; Plumbing already wins customers over once they speak to Waseem—your 5.0-star Google reviews speak for themselves. This live demo shows how your business can capture emergency breakdowns, boiler installations, and annual servicing automatically around the clock, even while you are on the tools or off the phone.
       </div>
 
+      <!-- SECTION 1: EVERYTHING BUILT -->
       <section class="section">
         <div class="section-header">
           <span class="section-num">01</span>
@@ -788,7 +897,7 @@
               <h3 data-editable>Private Mobile Engineer Dispatch Portal &amp; Live ETA</h3>
               <ul class="feature-list" data-editable>
                 <li><strong>Locked to Authorised WK Accounts:</strong> Protected by Google Sign-In and strict database security rules so customer details stay completely private.</li>
-                <li><strong>Live Mobile Job Queue:</strong> Filter jobs by Emergency, Pending, Confirmed, Dispatched, or Completed and search by postcode, name, or phone.</li>
+                <li><strong>Live Mobile Job Queue &amp; Exports:</strong> Filter jobs by All, New, Confirmed, Dispatched, Completed, or Emergency; update job status live from a compact dropdown; export full booking records to CSV or Excel (.xlsx); and safely remove cancelled entries with confirmation.</li>
                 <li><strong>Real-Traffic Live ETA:</strong> Calculate driving time using Google Maps live traffic from <strong>Luton Base (LU1)</strong>, <strong>My Van GPS</strong>, or <strong>Van Postcode/Town</strong>, then send a branded <em>"Engineer On The Way (~25 mins)"</em> email or 1-tap WhatsApp ETA.</li>
               </ul>
             </div>
@@ -813,6 +922,7 @@
         </div>
       </section>
 
+      <!-- SECTION 2: COMPLETE SEO BREAKDOWN -->
       <section class="section">
         <div class="section-header">
           <span class="section-num">02</span>
@@ -940,6 +1050,7 @@
         </div>
       </section>
 
+      <!-- SECTION 3: WHAT WE NEED TO GO LIVE -->
       <section class="section">
         <div class="section-header">
           <span class="section-num">03</span>
@@ -966,6 +1077,7 @@
         </div>
       </section>
 
+      <!-- SECTION 4: PHASE 2 GROWTH ENHANCEMENTS -->
       <section class="section">
         <div class="section-header">
           <span class="section-num">04</span>
@@ -1000,58 +1112,6 @@
         </div>
       </section>
 
-      <section class="section">
-        <div class="section-header">
-          <span class="section-num">05</span>
-          <h2 data-editable>Ready-to-Send Outreach Messages (Editable &amp; 1-Click Copy)</h2>
-        </div>
-
-        <div class="template-stack">
-          <div class="template-card">
-            <div class="template-head">
-              <span>Option A — Short WhatsApp / SMS Opener</span>
-              <button type="button" class="copy-btn" data-copy-target="whatsappTemplate">Copy WhatsApp Message</button>
-            </div>
-            <div class="template-body" id="whatsappTemplate" data-editable>Hi Waseem, I came across WK Heating &amp; Plumbing on Google and was really impressed by your 5-star reviews in Luton—especially how customers mention your neat pipework and quick response.
-
-I noticed you don't have a dedicated website with 24/7 online booking yet, so I went ahead and built a live working demo specifically for WK Heating &amp; Plumbing using your logo, HD upscaled versions of your real job photos, and your verified Google reviews. It includes live online booking, automated email alerts, a private mobile Engineer Dispatch Portal with live traffic ETAs, and full Luton &amp; Bedfordshire local SEO.
-
-You can preview it right on your phone here: <span class="placeholder">[INSERT LIVE DEMO LINK]</span>
-
-No obligation at all—if you like it, I'd love to put it on your own domain and switch the live alerts over to your email. Happy to walk you through it for 5 minutes whenever you're off the tools!</div>
-          </div>
-
-          <div class="template-card">
-            <div class="template-head">
-              <span>Option B — Cold Pitch Email</span>
-              <button type="button" class="copy-btn" data-copy-target="emailTemplate">Copy Email</button>
-            </div>
-            <div class="template-body" id="emailTemplate" data-editable>Subject: Built a live website &amp; 24/7 booking demo for WK Heating &amp; Plumbing (Luton)
-
-Hi Waseem,
-
-I came across WK Heating &amp; Plumbing on Google while looking at top-rated Gas Safe engineers in Luton &amp; Bedfordshire. Your 5.0-star reviews really stand out—especially how happy local homeowners are with your workmanship and same-day response.
-
-Since you don't currently have a full website capturing emergency and installation searches 24/7, I put together a working custom demo built around your exact branding, high-definition restored versions of your real job photos, and all 8 of your verified Google reviews:
-
-Live Demo: <span class="placeholder">[INSERT LIVE DEMO LINK]</span>
-
-What is already working inside the demo:
-• 24/7 Live Online Booking (Morning, Midday, Afternoon &amp; Urgent 2-Hour Dispatch slots with automatic double-booking prevention + 1-tap WhatsApp summary)
-• Automated Branded Email Alerts (instant job alert with 1-tap Call Customer &amp; Google Maps buttons + instant customer confirmation receipt)
-• Private Mobile Engineer Dispatch Portal (Google-protected dashboard with live Google Maps traffic ETA calculation and 1-tap "Engineer On The Way" customer alerts)
-• Full 6-Layer Local, Technical, Schema &amp; AI Search SEO targeting Luton, Dunstable, Milton Keynes, Leighton Buzzard, Hemel Hempstead, Harpenden, Redbourn &amp; Hitchin
-
-I have attached a visual breakdown of everything built so far, what it does for your business, and the quick details (like your real Gas Safe number and preferred domain) needed if you'd like to take it live.
-
-Would you be open to a quick 5-minute chat this week to see if you'd like to launch it for WK Heating &amp; Plumbing?
-
-Best regards,
-<span class="placeholder">[YOUR NAME]</span>
-<span class="placeholder">[YOUR PHONE / EMAIL]</span></div>
-          </div>
-        </div>
-      </section>
     </div>
 
     <footer class="proposal-footer">
@@ -1059,52 +1119,30 @@ Best regards,
         <strong>WK Heating &amp; Plumbing — Website &amp; Digital Growth Proposal</strong> · Luton &amp; Bedfordshire
       </div>
       <div data-editable>
-        Prepared by <span class="placeholder">[YOUR NAME / AGENCY]</span> · <span class="placeholder">[YOUR CONTACT]</span>
+        Prepared for Waseem · Ready to Launch
       </div>
     </footer>
   </main>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'wk_pitch_proposal_v1';
+      const STORAGE_KEY = 'wk_pitch_proposal_v2';
       const sheet = document.getElementById('proposalSheet');
       const toggleBtn = document.getElementById('toggleEditBtn');
       const resetBtn = document.getElementById('resetBtn');
-      const downloadBtn = document.getElementById('downloadBtn');
       const printBtn = document.getElementById('printBtn');
       const statusDot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
       const originalHtml = sheet.innerHTML;
       let isEditing = false;
 
+      // Restore previous edits from localStorage if present
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           sheet.innerHTML = saved;
         }
       } catch (e) {}
-
-      function bindCopyButtons() {
-        document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-          btn.onclick = async () => {
-            const target = document.getElementById(btn.getAttribute('data-copy-target'));
-            if (!target) return;
-            try {
-              await navigator.clipboard.writeText(target.innerText.trim());
-              const prev = btn.textContent;
-              btn.textContent = 'Copied!';
-              setTimeout(() => {
-                btn.textContent = prev;
-              }, 1600);
-            } catch (e) {
-              btn.textContent = 'Select & Copy';
-              setTimeout(() => {
-                btn.textContent = 'Copy';
-              }, 1600);
-            }
-          };
-        });
-      }
 
       function applyEditableState() {
         sheet.classList.toggle('is-editing', isEditing);
@@ -1117,7 +1155,7 @@ Best regards,
         statusDot.classList.toggle('editing', isEditing);
         statusText.innerHTML = isEditing
           ? '<strong>Edit Mode Active</strong> — Click any highlighted section to edit; changes auto-save in your browser'
-          : 'Read Mode — Click <strong>Edit Text</strong> to customize any line before sending or saving as PDF';
+          : 'Read Mode — Click <strong>Edit Text</strong> to customize any line, or download the ready-to-send PDF';
       }
 
       sheet.addEventListener('input', () => {
@@ -1137,7 +1175,6 @@ Best regards,
           localStorage.removeItem(STORAGE_KEY);
         } catch (e) {}
         sheet.innerHTML = originalHtml;
-        bindCopyButtons();
         applyEditableState();
       });
 
@@ -1149,37 +1186,6 @@ Best regards,
         window.print();
       });
 
-      downloadBtn.addEventListener('click', () => {
-        const wasEditing = isEditing;
-        if (wasEditing) {
-          isEditing = false;
-          applyEditableState();
-        }
-        const cloneDoc = document.documentElement.cloneNode(true);
-        const clonedSheet = cloneDoc.querySelector('#proposalSheet');
-        if (clonedSheet) {
-          clonedSheet.classList.remove('is-editing');
-          clonedSheet.querySelectorAll('[contenteditable]').forEach((el) => {
-            el.removeAttribute('contenteditable');
-          });
-        }
-        const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'WK-Heating-Plumbing-Proposal.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        if (wasEditing) {
-          isEditing = true;
-          applyEditableState();
-        }
-      });
-
-      bindCopyButtons();
       applyEditableState();
     })();
   </script>

@@ -20,12 +20,14 @@ import {
   Search,
   Send,
   Shield,
+  Trash2,
   X,
   Zap,
 } from 'lucide-react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -147,6 +149,10 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
   const [updatingBookingId, setUpdatingBookingId] = useState<string | null>(null);
   const [exportingExcel, setExportingExcel] = useState(false);
 
+  // Delete Booking Confirmation Modal state
+  const [deleteTarget, setDeleteTarget] = useState<BookingRecord | null>(null);
+  const [deletingBooking, setDeletingBooking] = useState(false);
+
   // Live-ETA Dispatch Modal state
   const [dispatchBooking, setDispatchBooking] = useState<BookingRecord | null>(null);
   const [originMode, setOriginMode] = useState<OriginMode>('base');
@@ -225,6 +231,7 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
   const handleSignOut = async () => {
     await signOut(auth);
     setDispatchBooking(null);
+    setDeleteTarget(null);
     setStatusFeedback(null);
   };
 
@@ -313,6 +320,42 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
       );
     } finally {
       setUpdatingBookingId(null);
+    }
+  };
+
+  const handleConfirmDeleteBooking = async () => {
+    if (!deleteTarget || deletingBooking) return;
+    const target = deleteTarget;
+    setDeletingBooking(true);
+    setPortalError(null);
+
+    try {
+      await deleteDoc(doc(db, 'bookings', target.id));
+
+      // Also remove the associated slotLock so the arrival window opens back up
+      const slotLockId =
+        target.slotId === 'urgent'
+          ? `${target.date}__urgent__${target.id}`
+          : `${target.date}__${target.slotId}`;
+      try {
+        await deleteDoc(doc(db, 'slotLocks', slotLockId));
+      } catch {
+        // Non-fatal if the slotLock was already removed or does not exist
+      }
+
+      setBookings((prev) => prev.filter((item) => item.id !== target.id));
+      if (dispatchBooking?.id === target.id) {
+        setDispatchBooking(null);
+      }
+      setDeleteTarget(null);
+      setStatusFeedback(`Deleted booking ${target.reference} (${target.customerName}).`);
+    } catch (err) {
+      setPortalError(
+        logPortalFirestoreError(err, OperationType.DELETE, `bookings/${target.id}`)
+      );
+      setDeleteTarget(null);
+    } finally {
+      setDeletingBooking(false);
     }
   };
 
@@ -983,6 +1026,16 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
                           <MessageCircle className="h-3.5 w-3.5" />
                           WhatsApp ETA
                         </a>
+
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(booking)}
+                          aria-label={`Delete booking ${booking.reference}`}
+                          className="min-h-[40px] sm:ml-auto inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/20 hover:text-red-100 transition-colors"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </button>
                       </div>
                     </article>
                   );
@@ -1306,6 +1359,85 @@ export const EngineerPortalModal: React.FC<EngineerPortalModalProps> = ({ open, 
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* DELETE BOOKING CONFIRMATION MODAL */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm booking deletion"
+        >
+          <div className="w-full max-w-md bg-[#11141B] text-white border border-red-500/30 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="px-5 py-4 bg-[#090B0F] border-b border-white/10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-8 w-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
+                  <Trash2 className="h-4 w-4 text-[#DC2626]" />
+                </div>
+                <h3 className="text-base font-bold text-white truncate">Delete Booking?</h3>
+              </div>
+              <button
+                type="button"
+                disabled={deletingBooking}
+                onClick={() => setDeleteTarget(null)}
+                aria-label="Cancel deletion"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-white/15 text-slate-300 hover:text-white disabled:opacity-50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Are you sure you want to permanently delete this booking? This action cannot be
+                undone and will release the reserved time slot.
+              </p>
+
+              <div className="rounded-lg bg-[#090B0F] border border-white/10 p-3.5 space-y-1 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-[#FACC15]">
+                    {deleteTarget.reference}
+                  </span>
+                  <span className="font-mono text-slate-300">{deleteTarget.postcode}</span>
+                </div>
+                <p className="text-sm font-semibold text-white">{deleteTarget.customerName}</p>
+                <p className="text-slate-400">
+                  {deleteTarget.serviceName} · {deleteTarget.date} ({deleteTarget.slotLabel})
+                </p>
+              </div>
+            </div>
+
+            <div className="px-5 py-4 bg-[#090B0F] border-t border-white/10 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deletingBooking}
+                onClick={() => setDeleteTarget(null)}
+                className="min-h-[40px] rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingBooking}
+                onClick={() => void handleConfirmDeleteBooking()}
+                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg bg-[#DC2626] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
+              >
+                {deletingBooking ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Deleting…
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete Permanently
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

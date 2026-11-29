@@ -3,5 +3,6 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 Disallow: /wk-heating-pitch.html
+Disallow: /WK-Heating-Plumbing-Proposal.pdf
 
 Sitemap: https://wkheatingandplumbing.co.uk/sitemap.xml

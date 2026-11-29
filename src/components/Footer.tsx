@@ -1,6 +1,6 @@
 import React from 'react';
-import { Mail, MapPin, Phone, Shield } from 'lucide-react';
-import { BRAND } from '../data/wkData.ts';
+import { Mail, MapPin, MessageCircle, Phone, Shield } from 'lucide-react';
+import { BRAND, buildWhatsAppUrl } from '../data/wkData.ts';
 import { GasSafeEmblem, WKLogo } from './BrandMark.tsx';
 import type { AppRoute } from './Header.tsx';
 
@@ -151,6 +151,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
               >
                 <Phone className="h-4 w-4 text-[#DC2626] shrink-0" />
                 {BRAND.phoneDisplay}
+              </a>
+              <a
+                href={buildWhatsAppUrl(
+                  'Hi Waseem, I visited the WK Heating & Plumbing website and would like help with a heating or plumbing enquiry.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 text-emerald-400 font-semibold hover:text-emerald-300 transition-colors"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" />
+                WhatsApp Instant Chat
               </a>
               <a
                 href={`mailto:${BRAND.email}`}
