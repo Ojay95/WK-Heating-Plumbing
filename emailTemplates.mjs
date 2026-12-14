@@ -49,32 +49,124 @@ function wrapEmailShell({ preheader, badgeText, headline, intro, bodyRowsHtml, c
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="x-apple-disable-message-reformatting" />
   <title>${escapeHtml(headline)} — ${BUSINESS_NAME}</title>
+  <style type="text/css">
+    body, table, td, a {
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+    table, td {
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+    }
+    @media only screen and (max-width: 640px) {
+      .email-outer {
+        padding: 6px 4px !important;
+      }
+      .email-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 6px !important;
+      }
+      .header-pad {
+        padding: 16px 14px !important;
+      }
+      .brand-wk {
+        font-size: 18px !important;
+        padding: 4px 8px !important;
+      }
+      .brand-sub {
+        font-size: 10px !important;
+        letter-spacing: 1.2px !important;
+        padding-left: 8px !important;
+      }
+      .header-badge {
+        font-size: 10px !important;
+        letter-spacing: 0.2px !important;
+      }
+      .section-pad {
+        padding: 18px 14px 12px 14px !important;
+      }
+      .table-wrap-pad {
+        padding: 4px 14px 16px 14px !important;
+      }
+      .cta-wrap-pad {
+        padding: 4px 14px 20px 14px !important;
+      }
+      .footer-pad {
+        padding: 16px 14px !important;
+      }
+      .email-h1 {
+        font-size: 20px !important;
+        line-height: 1.28 !important;
+      }
+      .detail-table,
+      .detail-table tbody,
+      .detail-table tr {
+        display: block !important;
+        width: 100% !important;
+        table-layout: auto !important;
+      }
+      .detail-label {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 10px 12px 2px 12px !important;
+        border-bottom: none !important;
+        font-size: 11px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.6px !important;
+      }
+      .detail-value {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 0 12px 10px 12px !important;
+        font-size: 14px !important;
+      }
+      .cta-table,
+      .cta-table tbody,
+      .cta-table tr {
+        display: block !important;
+        width: 100% !important;
+      }
+      .cta-col {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 0 0 10px 0 !important;
+      }
+      .cta-col-last {
+        padding-bottom: 0 !important;
+      }
+    }
+  </style>
 </head>
 <body style="margin:0;padding:0;background-color:#090B0F;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0F172A;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#090B0F;padding:28px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-outer" style="background-color:#090B0F;padding:16px 6px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border-radius:8px;overflow:hidden;border:1px solid #1E2430;">
+        <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width:100%;max-width:640px;background-color:#FFFFFF;border-radius:8px;overflow:hidden;border:1px solid #1E2430;">
           <!-- Obsidian Brand Header -->
           <tr>
-            <td style="background-color:#090B0F;padding:24px 28px;border-bottom:3px solid #DC2626;">
+            <td class="header-pad" style="background-color:#090B0F;padding:20px 22px;border-bottom:3px solid #DC2626;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="left" valign="middle">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                       <tr>
-                        <td style="border:2px solid #FFFFFF;padding:5px 10px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#DC2626;letter-spacing:-0.5px;line-height:1;">
+                        <td class="brand-wk" style="border:2px solid #FFFFFF;padding:5px 10px;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;color:#DC2626;letter-spacing:-0.5px;line-height:1;">
                           WK
                         </td>
-                        <td style="padding-left:12px;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:2.4px;line-height:1.35;">
+                        <td class="brand-sub" style="padding-left:12px;color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:2px;line-height:1.35;white-space:nowrap;">
                           HEATING &amp;<br />PLUMBING
                         </td>
                       </tr>
                     </table>
                   </td>
-                  <td align="right" valign="middle" style="font-size:12px;color:#FACC15;font-weight:700;letter-spacing:0.4px;">
+                  <td align="right" valign="middle" class="header-badge" style="font-size:11px;color:#FACC15;font-weight:700;letter-spacing:0.4px;white-space:nowrap;">
                     GAS SAFE REGISTERED
                   </td>
                 </tr>
@@ -84,11 +176,11 @@ function wrapEmailShell({ preheader, badgeText, headline, intro, bodyRowsHtml, c
 
           <!-- Headline Block -->
           <tr>
-            <td style="padding:28px 28px 16px 28px;background-color:#FFFFFF;">
-              <p style="margin:0 0 8px 0;font-size:12px;font-weight:700;letter-spacing:1.2px;color:#DC2626;text-transform:uppercase;">
+            <td class="section-pad" style="padding:24px 22px 14px 22px;background-color:#FFFFFF;">
+              <p style="margin:0 0 8px 0;font-size:12px;font-weight:700;letter-spacing:1.1px;color:#DC2626;text-transform:uppercase;">
                 ${escapeHtml(badgeText)}
               </p>
-              <h1 style="margin:0 0 12px 0;font-size:24px;line-height:1.25;color:#090B0F;font-weight:800;">
+              <h1 class="email-h1" style="margin:0 0 12px 0;font-size:24px;line-height:1.25;color:#090B0F;font-weight:800;">
                 ${escapeHtml(headline)}
               </h1>
               <p style="margin:0;font-size:15px;line-height:1.6;color:#475569;">
@@ -99,18 +191,18 @@ function wrapEmailShell({ preheader, badgeText, headline, intro, bodyRowsHtml, c
 
           <!-- Details Table -->
           <tr>
-            <td style="padding:8px 28px 20px 28px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;">
+            <td class="table-wrap-pad" style="padding:6px 22px 18px 22px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="detail-table" style="width:100%;background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;table-layout:fixed;">
                 ${bodyRowsHtml}
               </table>
             </td>
           </tr>
 
-          ${ctaHtml ? `<tr><td style="padding:4px 28px 28px 28px;">${ctaHtml}</td></tr>` : ''}
+          ${ctaHtml ? `<tr><td class="cta-wrap-pad" style="padding:4px 22px 24px 22px;">${ctaHtml}</td></tr>` : ''}
 
           <!-- Footer -->
           <tr>
-            <td style="background-color:#11141B;padding:20px 28px;color:#94A3B8;font-size:12px;line-height:1.6;">
+            <td class="footer-pad" style="background-color:#11141B;padding:18px 22px;color:#94A3B8;font-size:12px;line-height:1.65;">
               <strong style="color:#FFFFFF;">${BUSINESS_NAME}</strong> · ${GAS_SAFE_LABEL}<br />
               Direct Line &amp; WhatsApp: <a href="${BUSINESS_PHONE_HREF}" style="color:#FFFFFF;text-decoration:none;font-weight:700;">${BUSINESS_PHONE_DISPLAY}</a> ·
               <a href="mailto:${BUSINESS_EMAIL}" style="color:#CBD5E1;text-decoration:none;">${BUSINESS_EMAIL}</a><br />
@@ -126,7 +218,7 @@ function wrapEmailShell({ preheader, badgeText, headline, intro, bodyRowsHtml, c
 }
 
 /**
- * Renders a two-column detail row inside the summary table.
+ * Renders a two-column detail row on desktop that automatically stacks cleanly full-width on mobile.
  * @param {string} label
  * @param {string} value
  * @param {boolean} isLast
@@ -135,8 +227,8 @@ function wrapEmailShell({ preheader, badgeText, headline, intro, bodyRowsHtml, c
 function detailRow(label, value, isLast = false) {
   const border = isLast ? '' : 'border-bottom:1px solid #E2E8F0;';
   return `<tr>
-    <td style="padding:11px 16px;font-size:13px;font-weight:600;color:#64748B;width:38%;vertical-align:top;${border}">${escapeHtml(label)}</td>
-    <td style="padding:11px 16px;font-size:14px;font-weight:600;color:#0F172A;vertical-align:top;${border}">${escapeHtml(value)}</td>
+    <td class="detail-label" style="padding:11px 14px;font-size:13px;font-weight:600;color:#64748B;width:34%;vertical-align:top;${border}">${escapeHtml(label)}</td>
+    <td class="detail-value" style="padding:11px 14px;font-size:14px;font-weight:600;color:#0F172A;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;${border}">${escapeHtml(value)}</td>
   </tr>`;
 }
 
@@ -172,15 +264,15 @@ export function buildEngineerBookingAlertEmail(booking) {
   ].join('');
 
   const ctaHtml = `
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+    <table role="presentation" class="cta-table" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
-        <td style="padding-right:8px;" width="50%">
-          <a href="${escapeHtml(telHref)}" style="display:block;text-align:center;background-color:#DC2626;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;">
+        <td class="cta-col" style="padding-right:8px;" width="50%">
+          <a href="${escapeHtml(telHref)}" style="display:block;text-align:center;background-color:#DC2626;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;white-space:nowrap;">
             Call ${escapeHtml(booking.phone || 'Customer')}
           </a>
         </td>
-        <td style="padding-left:8px;" width="50%">
-          <a href="${escapeHtml(mapsHref)}" style="display:block;text-align:center;background-color:#090B0F;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;">
+        <td class="cta-col cta-col-last" style="padding-left:8px;" width="50%">
+          <a href="${escapeHtml(mapsHref)}" style="display:block;text-align:center;background-color:#090B0F;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;white-space:nowrap;">
             Open ${escapeHtml(String(booking.postcode || 'Map').toUpperCase())} in Maps
           </a>
         </td>
@@ -239,15 +331,15 @@ export function buildCustomerReceiptEmail(booking) {
   ].join('');
 
   const ctaHtml = `
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+    <table role="presentation" class="cta-table" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
-        <td style="padding-right:8px;" width="50%">
-          <a href="${BUSINESS_PHONE_HREF}" style="display:block;text-align:center;background-color:#DC2626;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;">
+        <td class="cta-col" style="padding-right:8px;" width="50%">
+          <a href="${BUSINESS_PHONE_HREF}" style="display:block;text-align:center;background-color:#DC2626;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;white-space:nowrap;">
             Call ${BUSINESS_PHONE_DISPLAY}
           </a>
         </td>
-        <td style="padding-left:8px;" width="50%">
-          <a href="${escapeHtml(waHref)}" style="display:block;text-align:center;background-color:#090B0F;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;">
+        <td class="cta-col cta-col-last" style="padding-left:8px;" width="50%">
+          <a href="${escapeHtml(waHref)}" style="display:block;text-align:center;background-color:#090B0F;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:6px;white-space:nowrap;">
             WhatsApp Engineer
           </a>
         </td>
@@ -306,7 +398,7 @@ export function buildDispatchEtaEmail(dispatch) {
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
         <td align="center">
-          <a href="${BUSINESS_PHONE_HREF}" style="display:inline-block;background-color:#DC2626;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 28px;border-radius:6px;">
+          <a href="${BUSINESS_PHONE_HREF}" style="display:block;text-align:center;background-color:#DC2626;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:6px;">
             Call Engineer Directly · ${BUSINESS_PHONE_DISPLAY}
           </a>
         </td>
