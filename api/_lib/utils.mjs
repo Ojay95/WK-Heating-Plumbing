@@ -119,21 +119,48 @@ const DEFAULT_SMTP_PORT = 465;
 const DEFAULT_SMTP_USER = 'aventtur26@gmail.com';
 
 /**
+ * Strips whitespace and accidental wrapping single/double quotes from env/secret values.
+ * @param {string | undefined} val
+ * @returns {string}
+ */
+function cleanEnvValue(val) {
+  if (typeof val !== 'string') return '';
+  let s = val.trim();
+  if (
+    (s.startsWith('"') && s.endsWith('"') && s.length >= 2) ||
+    (s.startsWith("'") && s.endsWith("'") && s.length >= 2)
+  ) {
+    s = s.slice(1, -1).trim();
+  }
+  return s;
+}
+
+/**
+ * Resolves the engineer notification recipient address (defaults to SMTP user / aventtur26@gmail.com).
+ * @returns {string}
+ */
+export function getEngineerNotifyEmail() {
+  const configured = cleanEnvValue(process.env.ENGINEER_NOTIFY_EMAIL);
+  if (configured) return configured;
+  const smtpUser = cleanEnvValue(process.env.SMTP_USER);
+  return smtpUser || DEFAULT_SMTP_USER;
+}
+
+/**
  * Resolves server-side SMTP configuration with Gmail defaults prefilled for testing.
  * Only SMTP_PASS (16-character Google App Password) needs to be configured in Secrets;
  * all fields can be overridden via environment variables when switching accounts.
  */
 export function getSmtpConfig() {
-  const host = (process.env.SMTP_HOST || DEFAULT_SMTP_HOST).trim();
-  const parsedPort = Number(process.env.SMTP_PORT || DEFAULT_SMTP_PORT);
+  const host = cleanEnvValue(process.env.SMTP_HOST) || DEFAULT_SMTP_HOST;
+  const rawPort = cleanEnvValue(process.env.SMTP_PORT);
+  const parsedPort = Number(rawPort || DEFAULT_SMTP_PORT);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : DEFAULT_SMTP_PORT;
-  const secure =
-    typeof process.env.SMTP_SECURE === 'string' && process.env.SMTP_SECURE.trim() !== ''
-      ? process.env.SMTP_SECURE.trim().toLowerCase() === 'true'
-      : port === 465;
-  const user = (process.env.SMTP_USER || DEFAULT_SMTP_USER).trim();
-  const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
-  const from = (process.env.SMTP_FROM || `WK Heating & Plumbing <${user}>`).trim();
+  const rawSecure = cleanEnvValue(process.env.SMTP_SECURE);
+  const secure = rawSecure !== '' ? rawSecure.toLowerCase() === 'true' : port === 465;
+  const user = cleanEnvValue(process.env.SMTP_USER) || DEFAULT_SMTP_USER;
+  const pass = cleanEnvValue(process.env.SMTP_PASS).replace(/\s+/g, '');
+  const from = cleanEnvValue(process.env.SMTP_FROM) || `WK Heating & Plumbing <${user}>`;
   return { host, port, secure, user, pass, from };
 }
 
@@ -354,20 +381,30 @@ export async function sendBrandedEmail({ to, subject, html, text, replyTo }) {
     },
   });
 
-  const info = await transporter.sendMail({
-    from: smtp.from,
-    to,
-    replyTo: replyTo || process.env.ENGINEER_NOTIFY_EMAIL || 'aventtur26@gmail.com',
-    subject,
-    html,
-    text,
-  });
+  try {
+    const info = await transporter.sendMail({
+      from: smtp.from,
+      to,
+      replyTo: replyTo || getEngineerNotifyEmail(),
+      subject,
+      html,
+      text,
+    });
 
-  return {
-    sent: true,
-    mode: 'smtp',
-    messageId: info.messageId || null,
-  };
+    return {
+      sent: true,
+      mode: 'smtp',
+      messageId: info.messageId || null,
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('535') || msg.includes('BadCredentials') || msg.includes('EAUTH')) {
+      throw new Error(
+        `Gmail SMTP rejected login for ${smtp.user}. Please generate a fresh 16-character Google App Password for ${smtp.user} and update SMTP_PASS in Secrets.`
+      );
+    }
+    throw err;
+  }
 }
 
 /**

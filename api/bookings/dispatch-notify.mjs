@@ -9,6 +9,7 @@
 import { buildDispatchEtaEmail } from '../../emailTemplates.mjs';
 import {
   computeRouteEta,
+  getEngineerNotifyEmail,
   readJsonBody,
   sendBrandedEmail,
   sendJson,
@@ -92,7 +93,7 @@ export default async function handler(req, res) {
     const emailContent = buildDispatchEtaEmail(dispatchPayload);
     const result = await sendBrandedEmail({
       to: email,
-      replyTo: process.env.ENGINEER_NOTIFY_EMAIL || 'aventtur26@gmail.com',
+      replyTo: getEngineerNotifyEmail(),
       subject: emailContent.subject,
       html: emailContent.html,
       text: emailContent.text,

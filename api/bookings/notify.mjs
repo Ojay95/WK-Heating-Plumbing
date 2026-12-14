@@ -9,7 +9,12 @@ import {
   buildCustomerReceiptEmail,
   buildEngineerBookingAlertEmail,
 } from '../../emailTemplates.mjs';
-import { readJsonBody, sendBrandedEmail, sendJson } from '../_lib/utils.mjs';
+import {
+  getEngineerNotifyEmail,
+  readJsonBody,
+  sendBrandedEmail,
+  sendJson,
+} from '../_lib/utils.mjs';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -61,14 +66,13 @@ export default async function handler(req, res) {
     estimatedMax: Number(body.estimatedMax) || 0,
   };
 
-  const engineerRecipient =
-    process.env.ENGINEER_NOTIFY_EMAIL || 'aventtur26@gmail.com';
+  const engineerRecipient = getEngineerNotifyEmail();
 
   try {
     const engineerEmail = buildEngineerBookingAlertEmail(booking);
     const customerEmail = buildCustomerReceiptEmail(booking);
 
-    const [engineerResult, customerResult] = await Promise.all([
+    const [engineerOutcome, customerOutcome] = await Promise.allSettled([
       sendBrandedEmail({
         to: engineerRecipient,
         replyTo: booking.email,
@@ -85,6 +89,45 @@ export default async function handler(req, res) {
       }),
     ]);
 
+    const engineerResult =
+      engineerOutcome.status === 'fulfilled'
+        ? engineerOutcome.value
+        : {
+            sent: false,
+            mode: 'error',
+            reason:
+              engineerOutcome.reason instanceof Error
+                ? engineerOutcome.reason.message
+                : String(engineerOutcome.reason),
+          };
+
+    const customerResult =
+      customerOutcome.status === 'fulfilled'
+        ? customerOutcome.value
+        : {
+            sent: false,
+            mode: 'error',
+            reason:
+              customerOutcome.reason instanceof Error
+                ? customerOutcome.reason.message
+                : String(customerOutcome.reason),
+          };
+
+    if (engineerResult.mode === 'error' || customerResult.mode === 'error') {
+      const errorMsg = engineerResult.reason || customerResult.reason || 'Email delivery failed';
+      console.error(`[bookings/notify] Failed for ${reference}:`, errorMsg);
+      if (!engineerResult.sent && !customerResult.sent) {
+        sendJson(res, 500, {
+          ok: false,
+          reference,
+          error: errorMsg,
+          engineerNotification: engineerResult,
+          customerReceipt: customerResult,
+        });
+        return;
+      }
+    }
+
     sendJson(res, 200, {
       ok: true,
       reference,
@@ -92,9 +135,11 @@ export default async function handler(req, res) {
       customerReceipt: customerResult,
     });
   } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : 'Failed to send booking notifications';
+    console.error(`[bookings/notify] Unexpected error for ${reference}:`, errorMsg);
     sendJson(res, 500, {
       ok: false,
-      error: err instanceof Error ? err.message : 'Failed to send booking notifications',
+      error: errorMsg,
     });
   }
 }

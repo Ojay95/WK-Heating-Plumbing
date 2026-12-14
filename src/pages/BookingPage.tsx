@@ -284,13 +284,18 @@ export const BookingPage: React.FC<BookingPageProps> = ({ prefill }) => {
           estimatedMax: 0,
         }),
       });
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.customerReceipt?.sent) {
-          emailStatus = `Receipt sent to ${cleanEmail} & alert dispatched to engineer`;
-        } else {
-          emailStatus = `Booking saved live in Engineer Dispatch Portal (configure SMTP secrets to deliver email receipts)`;
-        }
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.customerReceipt?.sent && json?.engineerNotification?.sent) {
+        emailStatus = `Receipt sent to ${cleanEmail} & alert dispatched to engineer`;
+      } else if (res.ok && (json?.customerReceipt?.sent || json?.engineerNotification?.sent)) {
+        emailStatus = 'Booking saved live and notification dispatched';
+      } else if (json?.error) {
+        console.warn('[booking-notify] Email delivery issue:', json.error);
+        emailStatus =
+          'Booking saved live in Engineer Dispatch Portal (email alert failed — please verify Gmail SMTP App Password or call 07930 000505)';
+      } else {
+        emailStatus =
+          'Booking saved live in Engineer Dispatch Portal (configure SMTP secrets to deliver email receipts)';
       }
     } catch {
       emailStatus = 'Booking saved live in Engineer Dispatch Portal';
